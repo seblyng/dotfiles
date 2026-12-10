@@ -177,6 +177,7 @@ local function show_intro()
         vim.bo[buf].modifiable = true
         vim.api.nvim_buf_set_lines(buf, 0, -1, false, padded_lines)
         vim.bo[buf].modified = false
+        vim.bo[buf].modifiable = false
 
         vim.api.nvim_buf_clear_namespace(buf, ns_id, 0, -1)
         vim.api.nvim_set_hl(0, "IntroBlue", { fg = "#3E93D3" })
@@ -252,16 +253,13 @@ local function show_intro()
         end,
     })
 
-    vim.api.nvim_create_autocmd("InsertEnter", {
-        group = group,
-        buffer = buf,
-        once = true,
-        callback = function()
+    for _, key in ipairs({ "i", "<Insert>" }) do
+        vim.keymap.set("n", key, function()
             vim.cmd.enew()
             require("seblyng.utils").restore_cursor()
-            pcall(vim.api.nvim_del_augroup_by_id, group)
-        end,
-    })
+            vim.cmd.startinsert()
+        end, { buffer = buf, nowait = true, silent = true, desc = "Open empty buffer in Insert mode" })
+    end
 
     vim.api.nvim_create_autocmd("BufWipeout", {
         group = group,

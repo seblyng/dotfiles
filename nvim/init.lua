@@ -1,5 +1,21 @@
 ---------- INITIALIZE CONFIG ----------
 
+-- Suppress these warnings until plugins migrate to the replacement APIs.
+local deprecations = {
+    "vim.F.npcall",
+    "vim.uri_from_bufnr",
+    "vim.uri_to_fname",
+}
+
+local deprecate = vim.deprecate
+---@diagnostic disable-next-line: duplicate-set-field
+vim.deprecate = function(name, ...)
+    if vim.list_contains(deprecations, name) then
+        return nil
+    end
+    return deprecate(name, ...)
+end
+
 vim.loader.enable()
 
 require("vim._core.ui2").enable({})
